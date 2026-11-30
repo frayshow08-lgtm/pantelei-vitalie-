@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinanceTracker</title>
+<style>
+:root{--accent:#087e72;--bg:#f3f6fb;--ink:#1b2638;--muted:#68758b;--line:#e1e8f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,var(--accent),#7188ff);color:white;padding:28px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}h1{margin:0 0 8px;font-size:clamp(26px,5vw,36px)}header p{margin:0;opacity:.94}
+.credit{margin-top:16px;font-size:14px;line-height:1.7}main{padding:24px 0 40px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:16px;box-shadow:0 5px 18px #20365b0a}
+h2{font-size:19px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border:1px solid #d5deea;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--accent);color:white;font-weight:bold;cursor:pointer;margin-top:12px}
+button.secondary{background:#edf1ff;color:#2948b9}button.danger{background:#fff0f0;color:#b53d49}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#f7f9fd;border-radius:11px;padding:13px}.stat strong{display:block;font-size:24px}.stat span,.muted{font-size:13px;color:var(--muted)}
+.item{border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:9px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item small{display:block;color:var(--muted);margin-top:4px}.result{font-size:clamp(26px,5vw,36px);font-weight:bold;color:var(--accent);margin:8px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px}
+@media(max-width:600px){.row{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat strong{font-size:20px}}
+</style></head><body>
+<header><div class="wrap"><h1>FinanceTracker</h1><p>Gestionează veniturile și cheltuielile personale într-un mod simplu.</p>
+<div class="credit"><strong>Realizat de: Pantelei Vitalie</strong><br><strong>FEIE, UTM</strong><br>Cursul „TI și Securitate cibernetică”</div>
+</div></header><main class="wrap">
+<section class="card"><h2>Adaugă o tranzacție</h2><form id="f">
+<div class="row"><div><label>Descriere</label><input id="desc" required maxlength="60" placeholder="Ex.: Cumpărături"></div>
+<div><label>Sumă (MDL)</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="150"></div></div>
+<div class="row"><div><label>Tip</label><select id="type"><option value="expense">Cheltuială</option><option value="income">Venit</option></select></div>
+<div><label>Categorie</label><select id="cat"><option>Alimentație</option><option>Transport</option><option>Studii</option><option>Divertisment</option><option>Salariu / bursă</option><option>Altele</option></select></div></div>
+<button type="submit">＋ Adaugă tranzacția</button></form></section>
+<section class="card"><h2>Rezumat financiar</h2><div class="stats">
+<div class="stat"><strong id="income">0</strong><span>Venituri (MDL)</span></div><div class="stat"><strong id="expense">0</strong><span>Cheltuieli (MDL)</span></div><div class="stat"><strong id="balance">0</strong><span>Sold (MDL)</span></div></div></section>
+<section class="card"><h2>Istoricul tranzacțiilor</h2><div id="list" class="muted">Nu există tranzacții încă.</div><button class="secondary" id="clear">Șterge toate datele</button></section>
+</main>
+<footer>FinanceTracker · Proiect educațional · FEIE, UTM</footer>
+<script>
+const key='finance_pantelei_v1';let data=JSON.parse(localStorage.getItem(key)||'[]');
+const el=id=>document.getElementById(id), money=n=>Number(n).toFixed(2);
+function draw(){let inc=data.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0),exp=data.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+el('income').textContent=money(inc);el('expense').textContent=money(exp);el('balance').textContent=money(inc-exp);
+let list=el('list');list.innerHTML='';if(!data.length){list.textContent='Nu există tranzacții încă.';return}
+[...data].reverse().forEach(x=>{let d=document.createElement('div');d.className='item';let a=document.createElement('div'),b=document.createElement('strong');b.textContent=x.desc;a.append(b);let sm=document.createElement('small');sm.textContent=x.cat+' · '+x.date;a.append(sm);let v=document.createElement('strong');v.textContent=(x.type==='income'?'+':'−')+money(x.amount)+' MDL';d.append(a,v);list.append(d)})}
+el('f').addEventListener('submit',e=>{e.preventDefault();data.push({desc:el('desc').value.trim(),amount:Number(el('amount').value),type:el('type').value,cat:el('cat').value,date:new Date().toLocaleDateString('ro-RO')});localStorage.setItem(key,JSON.stringify(data));e.target.reset();draw()});
+el('clear').onclick=()=>{if(confirm('Ștergi toate tranzacțiile?')){data=[];localStorage.removeItem(key);draw()}};draw();
+</script></body></html>
